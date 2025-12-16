@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SECURE ACCESS | PROTOCOL 19</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Inter:wght@400;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #8e44ad;
+            --primary-glow: #9b59b6;
+            --bg: #0f0f12;
+            --surface: #1a1a20;
+            --text: #ecf0f1;
+            --green: #2ecc71;
+            --red: #e74c3c;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            background-image: 
+                radial-gradient(circle at 50% 50%, rgba(142, 68, 173, 0.1) 0%, transparent 50%),
+                linear-gradient(0deg, rgba(0,0,0,0.2) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0,0,0,0.2) 1px, transparent 1px);
+            background-size: 100% 100%, 40px 40px, 40px 40px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 500px;
+            background: rgba(26, 26, 32, 0.95);
+            border: 1px solid rgba(142, 68, 173, 0.3);
+            border-radius: 12px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6), 0 0 20px rgba(142, 68, 173, 0.2);
+            position: relative;
+            backdrop-filter: blur(10px);
+        }
+
+        /* HEADER */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding-bottom: 15px;
+        }
+        
+        .status-badge {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10px;
+            background: rgba(46, 204, 113, 0.1);
+            color: var(--green);
+            padding: 4px 8px;
+            border-radius: 4px;
+            border: 1px solid rgba(46, 204, 113, 0.3);
+            animation: blink 2s infinite;
+        }
+
+        h1 { font-size: 20px; font-weight: 800; letter-spacing: 1px; }
+        h2 { font-size: 16px; margin-bottom: 15px; color: var(--primary-glow); font-family: 'JetBrains Mono', monospace; text-transform: uppercase; }
+        p { font-size: 13px; color: #95a5a6; margin-bottom: 20px; line-height: 1.5; }
+
+        /* FORMS */
+        .input-group { margin-bottom: 15px; text-align: left; }
+        label { display: block; font-size: 11px; color: #7f8c8d; margin-bottom: 5px; font-family: 'JetBrains Mono', monospace; }
+        
+        input {
+            width: 100%;
+            background: #111;
+            border: 1px solid #333;
+            color: white;
+            padding: 12px;
+            border-radius: 6px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            transition: 0.3s;
+        }
+
+        input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 10px rgba(142, 68, 173, 0.3); }
+
+        /* BUTTONS */
+        button {
+            width: 100%;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        button:hover { background: var(--primary-glow); transform: translateY(-1px); }
+        button:disabled { background: #333; cursor: not-allowed; color: #555; }
+
+        /* HOLD BUTTON SPECIAL */
+        .hold-btn {
+            background: #2c3e50;
+            user-select: none;
+        }
+        .hold-progress {
+            position: absolute;
+            top: 0; left: 0; bottom: 0;
+            width: 0%;
+            background: var(--green);
+            opacity: 0.3;
+            transition: width 0.1s linear;
+        }
+
+        /* STEPS LOGIC */
+        .step { display: none; animation: fadeIn 0.4s ease; }
+        .step.active { display: block; }
+        
+        .error-msg { color: var(--red); font-size: 11px; margin-top: 5px; display: none; font-family: 'JetBrains Mono', monospace; }
+
+        /* LOADING BAR */
+        .loading-container { margin-top: 20px; }
+        .bar-bg { width: 100%; height: 4px; background: #333; margin-top: 10px; }
+        .bar-fill { width: 0%; height: 100%; background: var(--primary); transition: width 0.2s; }
+        .terminal-text { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--green); margin-top: 5px; height: 15px; }
+
+        /* FINAL PRANK */
+        .prank-box { text-align: center; }
+        .clown { font-size: 60px; margin-bottom: 20px; animation: bounce 1s infinite; }
+        .big-text { font-size: 36px; font-weight: 900; color: var(--red); text-transform: uppercase; margin-bottom: 10px; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+        @keyframes bounce { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.2); } }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="header">
+            <h1>NEXUS // OSINT</h1>
+            <div class="status-badge">SECURE_NET: ON</div>
+        </div>
+
+        <div id="step-1" class="step active">
+            <h2>Шаг 1/4: Идентификация</h2>
+            <p>Для доступа к инструменту деанонимизации необходимо подтвердить личность. Одноразовые почты запрещены.</p>
+            
+            <div class="input-group">
+                <label>ВАША ОСНОВНАЯ ПОЧТА</label>
+                <input type="email" id="email-1" placeholder="name@example.com">
+            </div>
+            
+            <div class="input-group">
+                <label>ПОДТВЕРДИТЕ ПОЧТУ (РУЧНОЙ ВВОД)</label>
+                <input type="email" id="email-2" placeholder="Повторите ввод" onpaste="return false;">
+                <div id="err-1" class="error-msg"></div>
+            </div>
+
+            <div class="input-group">
+                <label>TELEGRAM ID (опционально)</label>
+                <input type="text" placeholder="@username">
+            </div>
+
+            <button onclick="validateStep1()">Продолжить</button>
+        </div>
+
+        <div id="step-2" class="step">
+            <h2>Шаг 2/4: Тест на компетентность</h2>
+            <p>Защита от скрипт-кидди. Ответьте на контрольные вопросы системы.</p>
+
+            <div class="input-group">
+                <label>ВОПРОС 1: СТОЛИЦА КИТАЯ?</label>
+                <input type="text" id="q-china" placeholder="Ответ...">
+            </div>
+
+            <div class="input-group">
+                <label>ВОПРОС 2: СКОЛЬКО БИТ В 1 БАЙТЕ?</label>
+                <input type="number" id="q-bit" placeholder="Число...">
+            </div>
+
+            <div class="input-group">
+                <label>ВОПРОС 3: ФАМИЛИЯ СОЗДАТЕЛЯ ВКОНТАКТЕ?</label>
+                <input type="text" id="q-vk" placeholder="Ответ...">
+            </div>
+
+            <div id="err-2" class="error-msg"></div>
+            <button onclick="validateStep2()">Отправить ответы</button>
+        </div>
+
+        <div id="step-3" class="step">
+            <h2>Шаг 3/4: Биометрия и Ключи</h2>
+            <p>Необходима эмуляция присутствия.</p>
+
+            <div class="input-group" style="margin-bottom: 25px;">
+                <label>СКАНИРОВАНИЕ ОТПЕЧАТКА</label>
+                <button class="hold-btn" id="bio-btn" onmousedown="startHold()" onmouseup="stopHold()" onmouseleave="stopHold()" ontouchstart="startHold()" ontouchend="stopHold()">
+                    <div class="hold-progress" id="bio-prog"></div>
+                    <span id="bio-text">ЗАЖМИТЕ ЭТУ КНОПКУ (3 СЕК)</span>
+                </button>
+            </div>
+
+            <div id="pass-section" style="display:none; animation: fadeIn 0.5s;">
+                <div class="input-group">
+                    <label>СОЗДАЙТЕ PIN-КОД СЕССИИ</label>
+                    <input type="password" id="session-pass" placeholder="Придумайте пароль">
+                    <div style="font-size: 10px; color: #7f8c8d; margin-top: 5px;">
+                        * Требование безопасности: Пароль должен содержать слово <b>"admin"</b> для прав суперюзера.
+                    </div>
+                </div>
+                <div id="err-3" class="error-msg"></div>
+                <button onclick="validateStep3()">Завершить регистрацию</button>
+            </div>
+        </div>
+
+        <div id="step-4" class="step">
+            <h2>ТЕРМИНАЛ ПОИСКА</h2>
+            <p>Доступ разрешен. Введите данные цели.</p>
+            
+            <input type="text" id="target" placeholder="IP, ФИО, Никнейм..." style="margin-bottom: 20px; font-size: 18px;">
+            <button onclick="startPrank()">НАЧАТЬ СБОР ДАННЫХ</button>
+
+            <div class="loading-container" id="loading-box" style="display:none;">
+                <div class="terminal-text" id="term-log">Подключение...</div>
+                <div class="bar-bg"><div class="bar-fill" id="bar-fill"></div></div>
+            </div>
+        </div>
+
+        <div id="step-final" class="step">
+            <div class="prank-box">
+                <div class="clown">🤡</div>
+                <div class="big-text">VIZI.M ТЫ НУБ</div>
+                <p style="font-size: 16px; color: white;">Система обнаружила, что ты повелся на этот сайт.</p>
+                <div style="margin-top: 20px; font-family: 'JetBrains Mono'; color: var(--primary);">
+                    ID ЛОХА: #0001<br>
+                    ВРЕМЯ ПОТЕРЯНО: 100%
+                </div>
+                <button onclick="location.reload()" style="margin-top: 30px; background: #333;">Пройти еще раз</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        function showStep(id) {
+            document.querySelectorAll('.step').forEach(el => el.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        }
+
+        function showError(id, text) {
+            const el = document.getElementById(id);
+            el.innerText = text;
+            el.style.display = 'block';
+        }
+
+        // --- STEP 1 LOGIC ---
+        function validateStep1() {
+            const e1 = document.getElementById('email-1').value;
+            const e2 = document.getElementById('email-2').value;
+            const err = document.getElementById('err-1');
+            
+            err.style.display = 'none';
+
+            if (!e1.includes('@') || !e1.includes('.')) {
+                showError('err-1', 'Введите корректный Email адрес');
+                return;
+            }
+            if (e1 !== e2) {
+                showError('err-1', 'Адреса электронной почты не совпадают. Проверьте ввод.');
+                return;
+            }
+            // Fake delay
+            const btn = document.querySelector('#step-1 button');
+            btn.innerText = "ПРОВЕРКА В БАЗЕ...";
+            btn.disabled = true;
+            setTimeout(() => {
+                showStep('step-2');
+            }, 1500);
+        }
+
+        // --- STEP 2 LOGIC (QUIZ) ---
+        function validateStep2() {
+            const china = document.getElementById('q-china').value.toLowerCase().trim();
+            const bit = document.getElementById('q-bit').value.trim();
+            const vk = document.getElementById('q-vk').value.toLowerCase().trim();
+
+            let errors = 0;
+
+            // Проверка Пекин/Beijing
+            if (!['пекин', 'beijing', 'peking'].includes(china)) errors++;
+            // Проверка битов (8)
+            if (bit !== '8') errors++;
+            // Проверка Дуров
+            if (!vk.includes('дуров') && !vk.includes('durov')) errors++;
+
+            if (errors > 0) {
+                showError('err-2', 'ОБНАРУЖЕНА ОШИБКА. Доступ запрещен. Вы бот? Попробуйте снова.');
+                // Очищаем поля чтобы взбесить
+                document.getElementById('q-china').value = '';
+                document.getElementById('q-bit').value = '';
+                document.getElementById('q-vk').value = '';
+                return;
+            }
+
+            showStep('step-3');
+        }
+
+        // --- STEP 3 LOGIC (HOLD & PASS) ---
+        let holdTimer = null;
+        let progress = 0;
+        let isScanned = false;
+
+        function startHold() {
+            if(isScanned) return;
+            const bar = document.getElementById('bio-prog');
+            const text = document.getElementById('bio-text');
+            progress = 0;
+            
+            holdTimer = setInterval(() => {
+                progress += 2; // 50 ticks * 2 = 100% approx in 2-3 sec
+                bar.style.width = progress + '%';
+                
+                if (progress >= 100) {
+                    clearInterval(holdTimer);
+                    isScanned = true;
+                    text.innerText = "УСПЕШНО";
+                    bar.style.background = "#2ecc71";
+                    document.getElementById('pass-section').style.display = 'block';
+                }
+            }, 30);
+        }
+
+        function stopHold() {
+            if(isScanned) return;
+            clearInterval(holdTimer);
+            document.getElementById('bio-prog').style.width = '0%';
+        }
+
+        function validateStep3() {
+            const pass = document.getElementById('session-pass').value;
+            
+            if (!pass.includes('admin')) {
+                showError('err-3', 'Пароль не соответствует политике безопасности: отсутствует строка "admin".');
+                return;
+            }
+            if (pass.length < 8) {
+                showError('err-3', 'Пароль слишком короткий (минимум 8 символов).');
+                return;
+            }
+
+            showStep('step-4');
+        }
+
+        // --- FINAL LOGIC ---
+        function startPrank() {
+            const target = document.getElementById('target').value;
+            if (target.length < 2) return;
+
+            document.getElementById('loading-box').style.display = 'block';
+            const logs = document.getElementById('term-log');
+            const fill = document.getElementById('bar-fill');
+            
+            const messages = [
+                "Инициализация...", "Подключение к Tor...", "Взлом Пентагона...", 
+                "Анализ пакетов...", "Дешифровка...", "Выгрузка архива..."
+            ];
+
+            let step = 0;
+            
+            const interval = setInterval(() => {
+                step++;
+                let pct = step * 2; // 50 steps total
+                fill.style.width = pct + '%';
+                
+                if (step % 8 === 0) {
+                    logs.innerText = messages[Math.floor(Math.random() * messages.length)];
+                }
+
+                if (pct >= 100) {
+                    clearInterval(interval);
+                    setTimeout(() => {
+                        showStep('step-final');
+                    }, 500);
+                }
+            }, 100); // 5 seconds total
+        }
+    </script>
+</body>
+</html>
